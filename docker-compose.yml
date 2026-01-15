@@ -1,25 +1,90 @@
-version: '3.8'
+version: "3.8"
 
 services:
+  # Base de données PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: scraper_postgres
+    environment:
+      POSTGRES_DB: scraper_db
+      POSTGRES_USER: scraper
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scraper"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  # Cache Redis
+  redis:
+    image: redis:7-alpine
+    container_name: scraper_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  # Service Ollama pour la validation IA
   ollama:
     image: ollama/ollama:latest
-    container_name: ollama
-    ports:
-      - "11434:11434"
+    container_name: scraper_ollama
     volumes:
       - ollama_data:/root/.ollama
     restart: always
 
-  scraper:
-    build: .
-    container_name: tmnt_scraper
+  # Backend FastAPI
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: scraper_backend
+    environment:
+      DATABASE_URL: postgresql://scraper:secret@postgres:5432/scraper_db
+      REDIS_URL: redis://redis:6379
+      OLLAMA_BASE_URL: http://ollama:11434
+      MAX_WORKERS: 3
+    ports:
+      - "8000:8000"
     volumes:
       - .:/app
-    environment:
-      - OLLAMA_BASE_URL=http://ollama:11434
+      - /dev/shm:/dev/shm # Pour Selenium
     depends_on:
-      - ollama
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ollama:
+        condition: service_started
     restart: on-failure
 
+  # Frontend React
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: scraper_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: always
+
 volumes:
+  postgres_data:
+  redis_data:
   ollama_data:
+
+networks:
+  default:
+    name: scraper_network

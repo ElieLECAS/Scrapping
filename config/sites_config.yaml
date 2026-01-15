@@ -1,19 +1,22 @@
 sites:
-  - url: "https://www.vinted.fr"
-    name: "Vinted"
-    search_url: "https://www.vinted.fr/catalog?search_text="
-  - url: "https://www.ebay.fr"
-    name: "Ebay"
-    search_url: "https://www.ebay.fr/sch/i.html?_nkw="
+    - url: "https://www.vinted.fr"
+      name: "Vinted"
+      search_url: "https://www.vinted.fr/catalog?search_text="
+    - url: "https://www.ebay.fr"
+      name: "Ebay"
+      search_url: "https://www.ebay.fr/sch/i.html?_nkw="
+    - url: "https://www.leboncoin.fr"
+      name: "Leboncoin"
+      search_url: "https://www.leboncoin.fr/recherche?text="
 
 search:
-  query: "Tortues ninja"
-  price_range:
-    min: 1
-    max: 60
-  currency: "EUR"
+    query: "Tortues ninja"
+    price_range:
+        min: 0
+        max: 1000
+    currency: "EUR"
 
 validation:
-  use_ollama: true
-  model: "ministral-3:8b-cloud"
-  prompt: "Cet article est-il une figurine TMNT (Teenage Mutant Ninja Turtles) ? Réponds par OUI ou NON, suivi d'une très courte explication. Ne réponds OUI que s'il s'agit d'une figurine, pas d'une peluche, d'un vêtement ou d'une autre marque."
+    use_ollama: true
+    model: "ministral-3:8b-cloud"
+    prompt: "Cet article est-il une figurine TMNT (Teenage Mutant Ninja Turtles) ? Réponds par OUI ou NON, suivi d'une très courte explication. Ne réponds OUI que s'il s'agit d'une figurine, pas d'une peluche, d'un vêtement ou d'une autre marque."
