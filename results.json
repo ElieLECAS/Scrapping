@@ -1,171 +1,40 @@
 {
-    "search_query": "Tortues ninja",
+    "search_keywords": [
+        "patrimoine",
+        "textile",
+        "collection",
+        "conservation-restauration",
+        "conservation"
+    ],
+    "target_regions": [
+        "Hauts-de-France",
+        "Île-de-France"
+    ],
+    "target_departments": [
+        "59",
+        "62",
+        "60",
+        "75",
+        "77",
+        "78",
+        "91",
+        "92",
+        "93",
+        "94",
+        "95"
+    ],
     "search_urls": {
-        "Vinted": "https://www.vinted.fr/catalog?search_text=Tortues+ninja",
-        "Ebay": "https://www.ebay.fr/sch/i.html?_nkw=Tortues+ninja"
+        "PLACE_patrimoine": "https://www.marches-publics.gouv.fr/?page=Entreprise.EntrepriseAdvancedSearch&AllCons&type=achat&orgAcronyme=&denomination=&objet=patrimoine",
+        "PLACE_textile": "https://www.marches-publics.gouv.fr/?page=Entreprise.EntrepriseAdvancedSearch&AllCons&type=achat&orgAcronyme=&denomination=&objet=textile",
+        "PLACE_collection": "https://www.marches-publics.gouv.fr/?page=Entreprise.EntrepriseAdvancedSearch&AllCons&type=achat&orgAcronyme=&denomination=&objet=collection",
+        "PLACE_conservation-restauration": "https://www.marches-publics.gouv.fr/?page=Entreprise.EntrepriseAdvancedSearch&AllCons&type=achat&orgAcronyme=&denomination=&objet=conservation-restauration",
+        "PLACE_conservation": "https://www.marches-publics.gouv.fr/?page=Entreprise.EntrepriseAdvancedSearch&AllCons&type=achat&orgAcronyme=&denomination=&objet=conservation"
     },
-    "price_range": {
-        "min": 1.0,
-        "max": 60.0,
-        "currency": "EUR"
+    "statistics": {
+        "total_results": 0,
+        "validated_count": 0,
+        "location_filtered_count": 0,
+        "both_validated_and_filtered": 0
     },
-    "total_count": 13,
-    "results": [
-        {
-            "site": "Vinted",
-            "title": "Playmates Toys",
-            "price_raw": "23,90 €",
-            "url": "https://www.vinted.fr/items/7604557983-jouet-vintage-tmnt",
-            "image_url": "https://images1.vinted.net/t/05_01d85_pA9hG8GjJTqDeKSqnK8gWegQ/310x430/1763724013.webp?s=ab154f5ff2f3d2f720933d0496412505a0d38973",
-            "description": "+7\n68\nPlaymates Toys\nTaille unique · Bon état\n23,90 €\n25,80 €\nincl. Pro",
-            "validated": true,
-            "validation_reason": "OUI – Il s'agit d'une figurine TMNT (série *Playmates Toys*), reconnaissable par la marque et le design typique des Turtles.",
-            "price": 23.9,
-            "currency": "EUR"
-        },
-        {
-            "site": "Vinted",
-            "title": "Toy Biz",
-            "price_raw": "50,00 €",
-            "url": "https://www.vinted.fr/items/7765237201-toy-biz-inc-marvel-legends-spider-man-6-htf",
-            "image_url": "https://images1.vinted.net/t/06_020a4_d2TVFXzHJWVpgCsp9hNRkA2W/310x430/1765739063.webp?s=7a672abb561da89cb365b62dc419e4f57dcff616",
-            "description": "23\nToy Biz\nTaille unique · Bon état\n50,00 €\n53,20 €\nincl.",
-            "validated": true,
-            "validation_reason": "OUI – Il s'agit d'une figurine TMNT (marque **Toy Biz**, fabricant officiel des Turtles).",
-            "price": 50.0,
-            "currency": "EUR"
-        },
-        {
-            "site": "Vinted",
-            "title": "Playmates Toys",
-            "price_raw": "25,00 €",
-            "url": "https://www.vinted.fr/items/7761236133-playmates-toys-tmnt-teenage-mutant-ninja-turtles",
-            "image_url": "https://images1.vinted.net/t/02_01566_1yGrBCmzbWRNv9G9MKaZEFeh/310x430/1765712975.webp?s=5a7ae535a8fd6afc05cb455d52d6edb031df6632",
-            "description": "21\nPlaymates Toys\nTaille unique · Bon état\n25,00 €\n26,95 €\nincl.",
-            "validated": true,
-            "validation_reason": "OUI\nIl s'agit d'une figurine TMNT (série Playmates Toys), marque officielle des Tortues Ninja.",
-            "price": 25.0,
-            "currency": "EUR"
-        },
-        {
-            "site": "Ebay",
-            "title": "LOT 4 Figurines Tortues NINJA",
-            "price_raw": "20,00 EUR",
-            "url": "https://www.ebay.fr/itm/375918289321?_skw=Tortues+ninja&itmmeta=01KF15G9A0XS6005246GWV90YR&hash=item578679e1a9:g:ZEAAAOSwzxxngkbq&itmprp=enc%3AAQALAAAA0O7PUuNWmJ%2B%2BUShgI9tQz%2FodqF0JMrgVUc%2BMfSx9Z1BRDbOXJYKwz%2FWsfQ4NyBKSlT97Cfk7apYc9oG%2F%2Bohh5bSdnhWU2Nw5bICucRzyMPYWF4Ieh48jaV1D9sFdEprmi1Hnkjwt%2BYv9l7SH2Kr1pDpGyF2IApq%2FlDGxEgE3xbq3T1H7fS37JZw3a9rkd1iZWwpTlwfo3PNsDUUq%2Fi2nsVlP%2BH5tFsLLfV7UImgv%2B7dZFWtvnUC25J2n5RJKLIe4O69lB8%2Bv1JlFU7bRXzVadW8%3D%7Ctkp%3ABk9SR46VwaX4Zg",
-            "image_url": "https://i.ebayimg.com/images/g/ZEAAAOSwzxxngkbq/s-l500.webp",
-            "description": "LOT 4 Figurines Tortues NINJA\nLa page s'ouvre dans une nouvelle fenêtre ou un nouvel onglet\nOccasion | Particulier\n20,00 EUR\nAchat immédiat\n+5,00 EUR pour la livraison\nLivraison en point de retrait disponible\nSponsorisé",
-            "validated": true,
-            "validation_reason": "OUI – Il s’agit d’un lot de **figurines** (articulées ou non) des *Teenage Mutant Ninja Turtles*, comme indiqué dans la description.",
-            "price": 20.0,
-            "currency": "EUR"
-        },
-        {
-            "site": "Ebay",
-            "title": "Figurine Tortues Ninja - Playmates Toys",
-            "price_raw": "22,00 EUR",
-            "url": "https://www.ebay.fr/itm/365866128851?_skw=Tortues+ninja&itmmeta=01KF15G9A19BSKQMDBBDDVGFMK&hash=item552f5215d3:g:YPsAAeSwAyFoySxu&itmprp=enc%3AAQALAAAA8O7PUuNWmJ%2B%2BUShgI9tQz%2FoMxcY1OQnfW4E2%2FLcjXktEJ6he1viPe%2BmCkfhdDK30ntcjLDdLR2ZB1Uc6E9YKyZmkFQIVQ3xwff3iBuVYRi2tD8B0PfqEPXg8rFwxVC1jDjs4vxYMS25LZ6IlP9kF0sTt%2FrhIDHYPzuuHDrl0JYfWd9zhWPp6UMHFeR3CalOe3QmF9JoO%2Bb5YAg8Yut9eTukrLE2%2BcX%2FhkDsus8X1Z4v%2F72bSzYgJKM536PsCh5l3Q3eeKLqB28iOOW243B763krPJABgqYAMcmmkJqAy3x%2F2F%2BkWgQ5Ab8WhigOrptYWCQ%3D%3D%7Ctkp%3ABk9SR46VwaX4Zg",
-            "image_url": "https://i.ebayimg.com/images/g/YPsAAeSwAyFoySxu/s-l500.webp",
-            "description": "Figurine Tortues Ninja - Playmates Toys\nLa page s'ouvre dans une nouvelle fenêtre ou un nouvel onglet\nNeuf | Pro\n22,00 EUR\nou Faire une offre\n+3,00 EUR pour la livraison\n-5%, 45€ de réduc. max.\nLivraison en point de retrait disponible\nSponsorisé",
-            "validated": true,
-            "validation_reason": "OUI – Il s’agit d’une **figurine** officielle des *Teenage Mutant Ninja Turtles* (marque Playmates Toys), comme indiqué dans le titre et la description.",
-            "price": 22.0,
-            "currency": "EUR"
-        },
-        {
-            "site": "Ebay",
-            "title": "Figurine Tortue Ninja Air force Mutation Vintage Teenage Turtle (D)",
-            "price_raw": "19,90 EUR",
-            "url": "https://www.ebay.fr/itm/397482694017?_skw=Tortues+ninja&itmmeta=01KF15G9A1VYSFPG46DXZZW0MY&hash=item5c8bd09581:g:qfoAAeSwuXxpYni~&itmprp=enc%3AAQALAAAA0O7PUuNWmJ%2B%2BUShgI9tQz%2Fo4%2B7duM07PPyWMLUnff59Nbz%2F9t%2BGtuEOpX1meqFcRqIgBoaWBSrLSz8ThrGkZmAcnWqBt4wwQEaMjIY26s%2BJpAp6Qo3pc5gwJFlrvgN%2BmaaBMKaXaCoWLjRMA7%2Frj8eCbm4MUMJNqUhu4ys1IBo1gpiJQF2Vq7w02vs0Z5S6ofscOiYyNxQo3LrdZePilm6%2Fz5SEVin0utoXEkq8C%2F7axz4PH23pHFjs2P8LfB06fHrQNvHkMkLjbUNYFwIcDYis%3D%7Ctkp%3ABk9SR46VwaX4Zg",
-            "image_url": "https://i.ebayimg.com/images/g/qfoAAeSwuXxpYni~/s-l500.webp",
-            "description": "Figurine Tortue Ninja Air force Mutation Vintage Teenage Turtle (D)\nLa page s'ouvre dans une nouvelle fenêtre ou un nouvel onglet\nOccasion | Particulier\n19,90 EUR\n0 enchères ·\nTemps restant\n17 min\n+4,00 EUR pour la livraison\nLivraison en point de retrait disponible\nSponsorisé",
-            "validated": true,
-            "validation_reason": "OUI – Il s’agit d’une **figurine** (référence à la série *Teenage Mutant Ninja Turtles*), comme indiqué dans le titre et la description.",
-            "price": 19.9,
-            "currency": "EUR"
-        },
-        {
-            "site": "Ebay",
-            "title": "Figurine NECA Journaliste April O'Neil TMNT Mutant Interest Story Tortues Ninja",
-            "price_raw": "49,99 EUR",
-            "url": "https://www.ebay.fr/itm/316514954363?_skw=Tortues+ninja&itmmeta=01KF15G9A10Q5CTESXGJ8GXNAD&hash=item49b1c2ec7b:g:aWwAAOSws4Nn2ak-&itmprp=enc%3AAQALAAAA0O7PUuNWmJ%2B%2BUShgI9tQz%2FpZt%2Bz5beoVzvPM2GPDxshufXI4OihIwjZOwznAXjbh8pcuYVMfMZ5AzQVuf195e9cvzIi%2Fz0eyGpFF9%2F%2BhKfkpSfGt56CO5Ozpb05H6hJHc3mMBxpUutsjpObvjOUDpSjMq3XTbiRrpWVtQGm1hueXbUsf0FD4AkpRbiohEsRQh32s6YHK795I7%2BMFBBpYcAlNUdQw%2FbUUm90mYqDYj1Mui6fHtpqv%2BKu%2FO9KmoGwnpdlB%2BjVTPPtF0L46oZlhEl0%3D%7Ctkp%3ABk9SR46VwaX4Zg",
-            "image_url": "https://i.ebayimg.com/images/g/aWwAAOSws4Nn2ak-/s-l500.webp",
-            "description": "Figurine NECA Journaliste April O'Neil TMNT Mutant Interest Story Tortues Ninja\nLa page s'ouvre dans une nouvelle fenêtre ou un nouvel onglet\nNeuf | Pro\n49,99 EUR\nAchat immédiat\nLivraison gratuite\nC'est le dernier\nSponsorisé",
-            "validated": true,
-            "validation_reason": "OUI – Il s'agit d'une figurine NECA (marque spécialisée dans les figurines de collection) représentant April O'Neil, personnage des *Teenage Mutant Ninja Turtles*.",
-            "price": 49.99,
-            "currency": "EUR"
-        },
-        {
-            "site": "Ebay",
-            "title": "Funko Pop Shredder Tortues Ninja Turtles Masters Of The Universe 1636",
-            "price_raw": "14,99 EUR",
-            "url": "https://www.ebay.fr/itm/287072876408?_skw=Tortues+ninja&itmmeta=01KF15G9A15ADX2BC6A86KCVB9&hash=item42d6e07778:g:NxwAAeSwCsxpZq3N&itmprp=enc%3AAQALAAAA0O7PUuNWmJ%2B%2BUShgI9tQz%2Frf9qOpuyqt9k3N4HqxgwO2wChmX6byQ11gXAPDWBDodyhY1eRUVlalWouL2rlOOTBpkfxJgp3cE7t1MwANo3%2FHYhzAoqaRu7%2BIHai4H3xiVFJkm52hSxGETDb6tzD1Nk7H%2Bt%2Bmf6YY3f%2BL8Ul6JFoXIkOMrmzdpXneRGEct5GXEMHTZWydzm5HxDxJOO3ZtHizzUc2hiwfDxTkkUOuYwtb%2BXUTwYC5%2Fyerzz8tF2hGaWpLUAaZQ19aaemVWmLKr%2Bc%3D%7Ctkp%3ABk9SR46VwaX4Zg",
-            "image_url": "https://i.ebayimg.com/images/g/NxwAAeSwCsxpZq3N/s-l500.webp",
-            "description": "Funko Pop Shredder Tortues Ninja Turtles Masters Of The Universe 1636\nLa page s'ouvre dans une nouvelle fenêtre ou un nouvel onglet\nNeuf | Particulier\n14,99 EUR\nAchat immédiat\n+6,90 EUR pour la livraison\nLivraison en point de retrait disponible\nSponsorisé",
-            "validated": true,
-            "validation_reason": "OUI – Il s'agit d'une **Funko Pop!**, une figurine de collection (vinyle) inspirée des *Teenage Mutant Ninja Turtles* (TMNT), dans le style *Masters of the Universe*.",
-            "price": 14.99,
-            "currency": "EUR"
-        },
-        {
-            "site": "Ebay",
-            "title": "Donatello Vintage Action Figure Tortues Ninja Turtles TMNT Playmates 1988",
-            "price_raw": "26,90 EUR",
-            "url": "https://www.ebay.fr/itm/397388742508?_skw=Tortues+ninja&itmmeta=01KF15G9A1DMKW8MG6SJNVPM1F&hash=item5c8636ff6c:g:HcAAAeSwB9lpPa31&itmprp=enc%3AAQALAAAA8O7PUuNWmJ%2B%2BUShgI9tQz%2FrsRAMCGWBuwXquy5bLFtqEV2%2BMok6On%2Bz%2FQCJsnN2cuXyePm4P1NtJfTJy7AJ%2FeQUYUdoB16NgdLpbZRsjJUx8A3%2Fa6ZX0HxkFBOZFm1ZHM4SvnkYoziGtSUPcnL8ZfKgMuq8lEE5RjzD29x5dZ955m0LMJgec0P2gnRzxzykm0SEQJciLZEiFAz0pua3uctFLQX%2BHtDxDjRFcNGzEoxpx9Yg%2BopbZ%2Fzf9E7qrtdRxqUmL22pKV39HmgTgNwjA%2Fzj5h1lIKXOh7IHFqg4jPv3D3s%2BjEvqMLNg3CX5XXIb4wA%3D%3D%7Ctkp%3ABk9SR46VwaX4Zg",
-            "image_url": "https://i.ebayimg.com/images/g/HcAAAeSwB9lpPa31/s-l500.webp",
-            "description": "Donatello Vintage Action Figure Tortues Ninja Turtles TMNT Playmates 1988\nLa page s'ouvre dans une nouvelle fenêtre ou un nouvel onglet\nOccasion | Pro\n26,90 EUR\nou Faire une offre\n+4,50 EUR pour la livraison\nLivraison en point de retrait disponible\nSponsorisé",
-            "validated": true,
-            "validation_reason": "OUI – Il s’agit d’une **figurine vintage** (action figure) des *Teenage Mutant Ninja Turtles* (TMNT), produite par Playmates en 1988.",
-            "price": 26.9,
-            "currency": "EUR"
-        },
-        {
-            "site": "Ebay",
-            "title": "TORTUES NINJA - WACKY ACTION ROCK N' ROLL MICHEALANGELO - Playmates Toys 1989",
-            "price_raw": "10,00 EUR",
-            "url": "https://www.ebay.fr/itm/127620897009?_skw=Tortues+ninja&itmmeta=01KF15G9A14ACT6C1ESWQHAED3&hash=item1db6cc58f1:g:J04AAeSwuN9pZhSw&itmprp=enc%3AAQALAAAA0O7PUuNWmJ%2B%2BUShgI9tQz%2FpQSrTF8ufb5SvPVmvmWjijx2y1uPOj6iWVvb7cvTmCi2h8SISyG8ot6fXR478Cetj1dy%2BetRJ5HYkXqKd3Tk0AUgBpX0H5Mk8uOPtEysmvcIM3vhS2GoTo1J7TcGoPCmNGq0Yv%2BFO4y%2BlN4xoQ4lXV5nkan9w%2Bi0pGRd2u3UucSg25zYhPMZwUfoc3jciBVho%2FzQ28pYoqAQvaOsSH2lAlfB76O4xTSz%2BuumpstAQ0LLRef7vVRWilIv9r0uOurqA%3D%7Ctkp%3ABk9SR46VwaX4Zg",
-            "image_url": "https://i.ebayimg.com/images/g/J04AAeSwuN9pZhSw/s-l500.webp",
-            "description": "TORTUES NINJA - WACKY ACTION ROCK N' ROLL MICHEALANGELO - Playmates Toys 1989\nLa page s'ouvre dans une nouvelle fenêtre ou un nouvel onglet\nOccasion | Particulier\n10,00 EUR\nAchat immédiat\n+2,99 EUR pour la livraison\nLivraison en point de retrait disponible\nSponsorisé",
-            "validated": true,
-            "validation_reason": "OUI – Il s'agit d'une figurine **Wacky Action** de Michelangelo des *Teenage Mutant Ninja Turtles* (Playmates Toys, 1989), une série de figurines articulées et dynamiques typiques de l'ère originale.",
-            "price": 10.0,
-            "currency": "EUR"
-        },
-        {
-            "site": "Ebay",
-            "title": "TMNT Tortues Ninja (Classic Mutants) - Playmates - Splinter",
-            "price_raw": "42,00 EUR",
-            "url": "https://www.ebay.fr/itm/116625865737?_skw=Tortues+ninja&itmmeta=01KF15G9A1EHR1NNGKG0YDSDEJ&hash=item1b27717c09:g:ZWcAAeSwqKxoxzE7&itmprp=enc%3AAQALAAAA8O7PUuNWmJ%2B%2BUShgI9tQz%2FpfMc9WaUEB%2BEl48fQaXE2E32svJaYsUnVEVVAqJXYYqdj9C2vkwBbtaoxa0adY1TFa%2B76yFRXAXBwaaGT4Je7lUyonqwbPqFPFc3AgQOIZhbuHOlPCR6IO3q1cXAUbkoww5IdZ1hgrsEmkpPzkGTtB0J2B5YXkk7UEpudL%2FYNaztILVzGLCDVHhHNLFNzdpB2bL88RW%2BXyEVizsB31bNu93pxIKpueZNlc70S0qRxwfzNTFWFcppe9E%2BB4JVfjBMNK7Cn2COr6ljcR0GjwAOe7Zrkd%2FZBtxoJOqMYSq9c7IA%3D%3D%7Ctkp%3ABk9SR46VwaX4Zg",
-            "image_url": "https://i.ebayimg.com/images/g/ZWcAAeSwqKxoxzE7/s-l500.webp",
-            "description": "TMNT Tortues Ninja (Classic Mutants) - Playmates - Splinter\nLa page s'ouvre dans une nouvelle fenêtre ou un nouvel onglet\nNeuf | Pro\n42,00 EUR\nAchat immédiat\n+9,10 EUR pour la livraison\nSuivi par 12 personnes\nSponsorisé",
-            "validated": true,
-            "validation_reason": "OUI – Il s’agit d’une **figurine** (Splinter, personnage emblématique de *TMNT*), produite par Playmates Toys.",
-            "price": 42.0,
-            "currency": "EUR"
-        },
-        {
-            "site": "Ebay",
-            "title": "FIGURINE TORTUES NINJA RAPHAËL SFC ABYSTYLE STUDIO - NEUVE",
-            "price_raw": "19,99 EUR",
-            "url": "https://www.ebay.fr/itm/358096491138?_skw=Tortues+ninja&itmmeta=01KF15G9A19B02VN7VKAY69737&hash=item536036d282:g:3GkAAeSwsPRpX9eI&itmprp=enc%3AAQALAAAA0O7PUuNWmJ%2B%2BUShgI9tQz%2FrKOOX5KG1johkzIHQ%2FT%2B41XBmFVbnox69wZn9b6tw8%2FaLihxnmqSIhQT0SRYRsD46Y%2BqqjnaD56ePIyo59i6cLAEnBSA%2F19XIZq465mbBYZqIvGEAZu12JpSXPG0VQ8wqE3w2LRNJAHA3U%2BHEG7hZFN5gjSHsgs7nNKoCetT5DS%2FlyOhoe1JVyUd7sUe393Wqcf6lt8twuuvgxhRHxCY%2FRHlbqzc7aqz5iiBvrQj2CNi7km2Z6kX3E%2FkOq38uoq5I%3D%7Ctkp%3ABk9SR46VwaX4Zg",
-            "image_url": "https://i.ebayimg.com/images/g/3GkAAeSwsPRpX9eI/s-l500.webp",
-            "description": "FIGURINE TORTUES NINJA RAPHAËL SFC ABYSTYLE STUDIO - NEUVE\nLa page s'ouvre dans une nouvelle fenêtre ou un nouvel onglet\nNeuf | Particulier\n19,99 EUR\nAchat immédiat\n+4,00 EUR pour la livraison\nLivraison en point de retrait disponible\nSponsorisé",
-            "validated": true,
-            "validation_reason": "OUI – Il s'agit d'une **figurine** (articulée ou non) des *Teenage Mutant Ninja Turtles*, comme indiqué dans le titre et la description.",
-            "price": 19.99,
-            "currency": "EUR"
-        },
-        {
-            "site": "Ebay",
-            "title": "Neca - TMNT - Ultimate April O'Neil - Teenage Mutant Ninja Turtles - Les Tortues",
-            "price_raw": "35,86 EUR",
-            "url": "https://www.ebay.fr/itm/115440610194?_skw=Tortues+ninja&itmmeta=01KF15G9A19BAK2BVBAM341ATB&hash=item1ae0cbeb92:g:X7MAAOSwOPFitjEh&itmprp=enc%3AAQALAAAA8O7PUuNWmJ%2B%2BUShgI9tQz%2FrmhKL9mbogWSavAWy%2FPvokAdwmTuTY%2FYu7YL6G%2F8%2FR5bcXVmWwAXTc%2FJjoDx4RK4UR%2BcN1HzlfWm9staMDtHn%2BIhIhwg02ISTmB1K8H2bAbRPqRu2FcwNKcZY5A6GYR0N9UJez72mlHsBOSm%2B5gm9%2BF79vk8uV09TwVmiBk%2FvPLXrr9eeeDLfJGCE4adjQFjWaSSOsreCeumFZ%2BZZ3JWXVZwRcQc2v%2BY67Wa2jF6bZbI2aJ3gQ7LjtCfduby8XCa4LDXTtqdFzL%2BHfYvLMgcUH6zdmqiTsLJC3SQlbKN4ALw%3D%3D%7Ctkp%3ABk9SR46VwaX4Zg",
-            "image_url": "https://i.ebayimg.com/images/g/X7MAAOSwOPFitjEh/s-l500.webp",
-            "description": "Neca - TMNT - Ultimate April O'Neil - Teenage Mutant Ninja Turtles - Les Tortues\nLa page s'ouvre dans une nouvelle fenêtre ou un nouvel onglet\nNeuf | Pro\n35,86 EUR\nAchat immédiat\n+7,99 EUR pour la livraison\nSuivi par 12 personnes\nSponsorisé",
-            "validated": true,
-            "validation_reason": "OUI – Il s'agit d'une figurine **Neca** (marque spécialisée dans les figurines collectibles), représentant **April O'Neil** dans l'univers *TMNT*.",
-            "price": 35.86,
-            "currency": "EUR"
-        }
-    ]
+    "results": []
 }

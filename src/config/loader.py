@@ -3,14 +3,13 @@ import os
 from pydantic import BaseModel, Field
 from typing import List, Dict, Optional
 
-class PriceRange(BaseModel):
-    min: float
-    max: float
+class LocationConfig(BaseModel):
+    regions: List[str]
+    departments: List[str]
 
 class SearchConfig(BaseModel):
-    query: str
-    price_range: PriceRange
-    currency: str
+    keywords: List[str]
+    location: LocationConfig
 
 class SiteConfig(BaseModel):
     url: str

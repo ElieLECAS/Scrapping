@@ -2,7 +2,8 @@ import json
 import os
 import time
 import random
-from typing import List, Dict, Any, TypedDict
+import re
+from typing import List, Dict, Any, TypedDict, Optional
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
@@ -21,10 +22,10 @@ class ScraperState(TypedDict):
     validated_results: List[Dict[str, Any]]
     filtered_results: List[Dict[str, Any]]
     current_site_index: int
+    current_keyword_index: int
 
 def get_selenium_driver():
     """Configure et retourne un driver Selenium avec Chrome headless et User-Agent aléatoire"""
-    # Rotation des User-Agents pour éviter la détection
     ua = UserAgent()
     user_agent = ua.random
     
@@ -43,24 +44,181 @@ def get_selenium_driver():
     driver = webdriver.Chrome(service=service, options=chrome_options)
     return driver
 
+def extract_location_from_text(text: str, config: AppConfig) -> Dict[str, Optional[str]]:
+    """Extrait la région et le département depuis un texte"""
+    location_info = {
+        "localisation": None,
+        "region": None,
+        "departement": None
+    }
+    
+    if not text:
+        return location_info
+    
+    text_lower = text.lower()
+    
+    # Chercher les départements
+    for dept in config.search.location.departments:
+        if dept in text or f"({dept})" in text:
+            location_info["departement"] = dept
+            break
+    
+    # Chercher les régions
+    for region in config.search.location.regions:
+        if region.lower() in text_lower:
+            location_info["region"] = region
+            break
+    
+    # Extraire une localisation complète si possible
+    # Chercher des patterns comme "Lille (59)", "Paris (75)", etc.
+    location_pattern = r"([A-Za-zÀ-ÿ\s-]+)\s*\(?\s*([0-9]{2,3})\s*\)?"
+    matches = re.findall(location_pattern, text)
+    if matches:
+        location_info["localisation"] = matches[0][0].strip()
+        if not location_info["departement"]:
+            location_info["departement"] = matches[0][1]
+    
+    return location_info
+
+def scrape_public_market_item(item_element, site, keyword: str, driver, config: AppConfig) -> Optional[Dict[str, Any]]:
+    """Extrait les informations d'un avis de marché public"""
+    try:
+        full_text = item_element.text
+        html_content = item_element.get_attribute('outerHTML')
+        
+        # Extraire le titre
+        title = ""
+        try:
+            title_elem = item_element.find_element(By.CSS_SELECTOR, "h1, h2, h3, h4, .title, .titre, [class*='title'], [class*='titre']")
+            title = title_elem.text.strip()
+        except:
+            # Fallback: prendre la première ligne substantielle
+            lines = full_text.split('\n')
+            for line in lines[:5]:
+                clean_line = line.strip()
+                if len(clean_line) > 20 and len(clean_line) < 200:
+                    title = clean_line
+                    break
+        
+        if not title or len(title) < 10:
+            return None
+        
+        # Extraire la description
+        description = full_text[:500] if full_text else ""
+        
+        # Extraire l'URL
+        url = site.url
+        try:
+            link_elem = item_element.find_element(By.CSS_SELECTOR, "a")
+            href = link_elem.get_attribute('href')
+            if href:
+                if href.startswith('/'):
+                    url = f"{site.url.rstrip('/')}{href}"
+                elif href.startswith('http'):
+                    url = href
+        except:
+            pass
+        
+        # Extraire les dates (publication, limite)
+        date_publication = None
+        date_limite = None
+        date_patterns = [
+            r"(\d{1,2}[/-]\d{1,2}[/-]\d{2,4})",
+            r"(\d{4}[/-]\d{1,2}[/-]\d{1,2})",
+            r"(\d{1,2}\s+\w+\s+\d{4})"
+        ]
+        dates_found = []
+        for pattern in date_patterns:
+            dates_found.extend(re.findall(pattern, full_text))
+        
+        if dates_found:
+            date_publication = dates_found[0] if len(dates_found) > 0 else None
+            date_limite = dates_found[1] if len(dates_found) > 1 else None
+        
+        # Extraire le montant estimé
+        montant_estime = None
+        montant_patterns = [
+            r"(\d{1,3}(?:\s?\d{3})*(?:[,.]?\d{2})?)\s*€",
+            r"(\d{1,3}(?:\s?\d{3})*(?:[,.]?\d{2})?)\s*EUR",
+            r"montant[:\s]+(\d{1,3}(?:\s?\d{3})*(?:[,.]?\d{2})?)",
+        ]
+        for pattern in montant_patterns:
+            match = re.search(pattern, full_text, re.IGNORECASE)
+            if match:
+                montant_str = match.group(1).replace(' ', '').replace(',', '.')
+                try:
+                    montant_estime = float(montant_str)
+                    break
+                except:
+                    pass
+        
+        # Extraire la localisation
+        location_info = extract_location_from_text(full_text, config)
+        
+        return {
+            "site": site.name,
+            "keyword": keyword,
+            "title": title,
+            "description": description,
+            "date_publication": date_publication,
+            "date_limite": date_limite,
+            "montant_estime": montant_estime,
+            "localisation": location_info["localisation"],
+            "region": location_info["region"],
+            "departement": location_info["departement"],
+            "url": url
+        }
+    except Exception as e:
+        print(f"❌ Error extracting item: {e}")
+        return None
+
 def scrape_node(state: ScraperState) -> Dict[str, Any]:
+    import sys
     config = state["config"]
     site_index = state.get("current_site_index", 0)
+    keyword_index = state.get("current_keyword_index", 0)
     
+    print(f"\n[SCRAPE_NODE] Début - Site index: {site_index}/{len(config.sites)}, Keyword index: {keyword_index}/{len(config.search.keywords)}", flush=True)
+    sys.stdout.flush()
+    
+    # Vérifier si on a terminé tous les sites
     if site_index >= len(config.sites):
+        print(f"[SCRAPE_NODE] ✅ Tous les sites ont été traités", flush=True)
         return {"raw_results": state.get("raw_results", [])}
-
+    
+    # Vérifier si on a terminé tous les mots-clés pour ce site
+    if keyword_index >= len(config.search.keywords):
+        print(f"[SCRAPE_NODE] ✅ Tous les mots-clés traités pour le site {site_index}. Passage au site suivant.", flush=True)
+        return {
+            "raw_results": state.get("raw_results", []),
+            "current_site_index": site_index + 1,
+            "current_keyword_index": 0
+        }
+    
     site = config.sites[site_index]
-    query = config.search.query
-    search_url = f"{site.search_url}{query.replace(' ', '+')}"
+    keyword = config.search.keywords[keyword_index]
     
-    print(f"\n{'='*60}")
-    print(f"🔍 Scraping {site.name}: {search_url}")
-    print(f"{'='*60}\n")
+    print(f"[SCRAPE_NODE] Traitement: Site '{site.name}' ({site_index+1}/{len(config.sites)}) - Mot-clé '{keyword}' ({keyword_index+1}/{len(config.search.keywords)})", flush=True)
     
-    # Délai aléatoire avant de commencer le scraping (5-15 secondes)
+    # Construire l'URL de recherche avec le mot-clé et la géolocalisation
+    # Pour certains sites, on peut ajouter des filtres géographiques
+    search_query = keyword
+    if site.name in ["PLACE", "BOAMP"]:
+        # Ajouter les départements dans la recherche
+        dept_filter = " OR ".join([f"({dept})" for dept in config.search.location.departments[:3]])
+        search_query = f"{keyword} {dept_filter}"
+    
+    search_url = f"{site.search_url}{search_query.replace(' ', '+')}"
+    
+    print(f"\n{'='*60}", flush=True)
+    print(f"🔍 Scraping {site.name} - Mot-clé: '{keyword}'", flush=True)
+    print(f"📍 URL: {search_url[:100]}...", flush=True)
+    print(f"{'='*60}\n", flush=True)
+    sys.stdout.flush()
+    
+    # Délai aléatoire avant de commencer le scraping
     delay = random.uniform(5, 15)
-    print(f"⏳ Waiting {delay:.1f} seconds before scraping {site.name}...")
+    print(f"⏳ Waiting {delay:.1f} seconds before scraping...")
     time.sleep(delay)
     
     new_results = []
@@ -70,292 +228,151 @@ def scrape_node(state: ScraperState) -> Dict[str, Any]:
         driver = get_selenium_driver()
         driver.get(search_url)
         
-        # Attendre que la page charge complètement
-        time.sleep(8)  # Attente plus longue pour le JS
+        # Attendre que la page charge
+        time.sleep(8)
         
         print(f"✅ Page loaded for {site.name}")
         
-        if "vinted" in site.url.lower():
-            # Attendre les éléments de grille avec un timeout plus long
-            try:
-                WebDriverWait(driver, 15).until(
-                    EC.presence_of_element_located((By.TAG_NAME, "article"))
-                )
-                print("✅ Articles detected on Vinted")
-            except Exception as e:
-                print(f"⚠️  Timeout waiting for Vinted articles: {e}")
-            
-            # Scroll progressif pour charger plus d'éléments
-            for i in range(3):
-                driver.execute_script(f"window.scrollTo(0, {1000 * (i + 1)});")
-                time.sleep(1.5)
-            
-            # Chercher les articles (Vinted utilise des balises <article>)
-            items_selenium = driver.find_elements(By.TAG_NAME, "article")
-            print(f"📦 Found {len(items_selenium)} article elements on Vinted")
-            
-            for idx, item_sel in enumerate(items_selenium[:30]):  # Limiter à 30 résultats
-                # Délai aléatoire entre chaque item (5-15 secondes)
-                if idx > 0:  # Pas de délai pour le premier item
-                    delay = random.uniform(5, 15)
-                    print(f"⏳ Waiting {delay:.1f} seconds before processing next item...")
-                    time.sleep(delay)
-                
-                try:
-                    # Debug: afficher tout le texte de l'article
-                    full_text = item_sel.text
-                    print(f"\n--- Item {idx+1} full text preview ---")
-                    print(full_text[:200] if full_text else "NO TEXT")
-                    
-                    # Stratégie multi-sélecteurs pour le titre
-                    title = ""
-                    try:
-                        # Fallback intelligent: extraire du texte complet
-                        # Le titre est généralement la 2ème ou 3ème ligne (après le numéro)
-                        lines = full_text.split('\n')
-                        
-                        # Chercher une ligne qui ressemble à un titre de produit
-                        for line in lines:
-                            clean_line = line.strip()
-                            # Un titre valide : > 10 caractères, pas de €, pas juste des chiffres
-                            if (len(clean_line) > 10 and 
-                                '€' not in clean_line and 
-                                not clean_line.replace(' ', '').replace(',', '').isdigit() and
-                                'Taille' not in clean_line and
-                                'état' not in clean_line and
-                                'incl' not in clean_line):
-                                title = clean_line
-                                print(f"✅ Title extracted: {title[:60]}...")
-                                break
-                        
-                        # Si toujours pas de titre, prendre la 2ème ligne (après le numéro)
-                        if not title and len(lines) >= 2:
-                            title = lines[1].strip()
-                            print(f"⚠️  Using line 2 as title: {title[:60]}...")
-                            
-                    except Exception as e:
-                        print(f"❌ Error finding title: {e}")
-                    
-                    # Récupérer le prix
-                    price = ""
-                    try:
-                        # Chercher n'importe quel élément contenant €
-                        price_elems = item_sel.find_elements(By.XPATH, ".//*[contains(text(), '€')]")
-                        for elem in price_elems:
-                            text = elem.text.strip()
-                            if '€' in text and len(text) < 20:  # Prix valide
-                                price = text
-                                print(f"💰 Price found: {price}")
-                                break
-                    except Exception as e:
-                        print(f"❌ Error finding price: {e}")
-                    
-                    # Récupérer le lien
-                    url = site.url
-                    try:
-                        # L'article lui-même ou son parent est souvent un lien
-                        link_elem = item_sel.find_element(By.XPATH, ".//ancestor::a[1] | .//a[1]")
-                        href = link_elem.get_attribute('href')
-                        if href:
-                            if href.startswith('/'):
-                                url = f"https://www.vinted.fr{href}"
-                            else:
-                                url = href
-                            print(f"🔗 URL: {url[:80]}...")
-                    except Exception as e:
-                        print(f"⚠️  Could not find URL: {e}")
-                    
-                    # Récupérer l'image
-                    image_url = ""
-                    try:
-                        img_elem = item_sel.find_element(By.TAG_NAME, "img")
-                        image_url = img_elem.get_attribute('src') or img_elem.get_attribute('data-src') or ""
-                        if image_url:
-                            print(f"🖼️  Image: {image_url[:60]}...")
-                    except:
-                        pass
-                    
-                    # Valider et ajouter
-                    if title and price and len(title) > 5:
-                        new_results.append({
-                            "site": site.name,
-                            "title": title,
-                            "price_raw": price,
-                            "url": url,
-                            "image_url": image_url,
-                            "description": full_text[:300] if full_text else ""
-                        })
-                        print(f"✅ ✨ Product added: {title[:50]}")
-                    else:
-                        print(f"⚠️  Skipped (missing data): title={bool(title)}, price={bool(price)}")
-                        
-                except Exception as e:
-                    print(f"❌ Error parsing Vinted item {idx+1}: {e}")
-                    continue
+        # Scroll progressif pour charger plus d'éléments
+        for i in range(3):
+            driver.execute_script(f"window.scrollTo(0, {1000 * (i + 1)});")
+            time.sleep(1.5)
         
-        elif "ebay" in site.url.lower():
-            # Attendre plus longtemps et essayer plusieurs sélecteurs
-            print("⏳ Waiting for eBay page to load completely...")
-            time.sleep(5)  # Attente supplémentaire
-            
-            # Scroll progressif pour charger plus d'items
-            for i in range(3):
-                driver.execute_script(f"window.scrollTo(0, {1000 * (i + 1)});")
-                time.sleep(1.5)
-            
-            # Essayer plusieurs sélecteurs eBay
-            items_selenium = []
-            selectors = [
-                ".s-item",
-                "li.s-item",
-                "[class*='s-item']",
-                "div[class*='srp-river-results'] li",
-                "ul.srp-results li"
-            ]
-            
-            for selector in selectors:
-                try:
-                    items_selenium = driver.find_elements(By.CSS_SELECTOR, selector)
-                    if len(items_selenium) > 0:
-                        print(f"✅ Found {len(items_selenium)} items with selector: {selector}")
-                        break
-                except:
-                    continue
-            
-            if len(items_selenium) == 0:
-                print("⚠️  No items found with any selector, trying XPath...")
-                try:
-                    items_selenium = driver.find_elements(By.XPATH, "//li[contains(@class, 's-item')]")
-                    print(f"✅ Found {len(items_selenium)} items with XPath")
-                except:
-                    print("❌ XPath also failed")
-            
-            print(f"📦 Total items found on eBay: {len(items_selenium)}")
-            
-            for idx, item_sel in enumerate(items_selenium[:30]):  # Limiter à 30 résultats
-                # Délai aléatoire entre chaque item (5-15 secondes)
-                if idx > 0:  # Pas de délai pour le premier item
-                    delay = random.uniform(5, 15)
-                    print(f"⏳ Waiting {delay:.1f} seconds before processing next item...")
-                    time.sleep(delay)
-                
-                try:
-                    # Debug - récupérer le texte complet
-                    full_text = item_sel.text
-                    print(f"\n--- eBay Item {idx+1} preview ---")
-                    print(full_text[:200] if full_text else "NO TEXT")
-                    
-                    # Extraire le titre du texte complet (même logique que Vinted)
-                    title = ""
-                    lines = full_text.split('\n')
-                    
-                    # Le titre est généralement la première ligne substantielle
-                    for line in lines:
-                        clean_line = line.strip()
-                        if (len(clean_line) > 15 and 
-                            'EUR' not in clean_line and 
-                            'Achat' not in clean_line and
-                            'Occasion' not in clean_line and
-                            'Neuf' not in clean_line and
-                            'Particulier' not in clean_line and
-                            'fenêtre' not in clean_line):
-                            title = clean_line
-                            print(f"✅ Title extracted: {title[:60]}...")
-                            break
-                    
-                    # Ignorer les placeholders
-                    if not title or "Shop on eBay" in title or len(title) < 10:
-                        print(f"⚠️  Skipped (invalid title)")
-                        continue
-                    
-                    # Prix - chercher EUR dans le texte
-                    price = ""
-                    for line in lines:
-                        if 'EUR' in line or '€' in line:
-                            # Nettoyer et extraire le prix
-                            clean_price = line.strip()
-                            if len(clean_price) < 30:  # Pas une longue phrase
-                                price = clean_price
-                                print(f"💰 Price found: {price}")
-                                break
-                    
-                    if not price:
-                        print(f"⚠️  No price found, skipping")
-                        continue
-                    
-                    # Lien
-                    url = site.url
+        # Sélecteurs génériques pour les avis de marchés publics
+        # Chaque site peut avoir des sélecteurs différents
+        items_selenium = []
+        
+        # Essayer plusieurs sélecteurs communs
+        selectors = [
+            "article",
+            ".avis",
+            ".market-item",
+            ".result-item",
+            ".search-result",
+            "[class*='avis']",
+            "[class*='market']",
+            "[class*='result']",
+            "li[class*='item']",
+            "div[class*='item']"
+        ]
+        
+        for selector in selectors:
+            try:
+                items_selenium = driver.find_elements(By.CSS_SELECTOR, selector)
+                if len(items_selenium) > 0:
+                    print(f"✅ Found {len(items_selenium)} items with selector: {selector}")
+                    break
+            except:
+                continue
+        
+        # Si aucun sélecteur ne fonctionne, utiliser BeautifulSoup sur le HTML
+        if len(items_selenium) == 0:
+            print("⚠️  No items found with CSS selectors, trying BeautifulSoup...")
+            soup = BeautifulSoup(driver.page_source, 'html.parser')
+            # Chercher des éléments qui pourraient contenir des avis
+            potential_items = soup.find_all(['article', 'div', 'li'], class_=re.compile(r'avis|market|result|item', re.I))
+            if potential_items:
+                print(f"✅ Found {len(potential_items)} potential items with BeautifulSoup")
+                # Pour chaque item, créer un élément Selenium temporaire
+                for item in potential_items[:20]:  # Limiter à 20 résultats
                     try:
-                        link_elem = item_sel.find_element(By.CSS_SELECTOR, "a")
-                        url = link_elem.get_attribute('href') or site.url
-                        print(f"🔗 URL: {url[:80]}...")
-                    except:
-                        pass
-                    
-                    # Image
-                    image_url = ""
-                    try:
-                        img_elem = item_sel.find_element(By.TAG_NAME, "img")
-                        image_url = img_elem.get_attribute('src') or ""
-                        if image_url:
-                            print(f"🖼️  Image: {image_url[:60]}...")
-                    except:
-                        pass
-                    
-                    if title and price:
-                        new_results.append({
-                            "site": site.name,
-                            "title": title,
-                            "price_raw": price,
-                            "url": url,
-                            "image_url": image_url,
-                            "description": full_text[:300] if full_text else ""
-                        })
-                        print(f"✅ ✨ Product added: {title[:50]}")
-                        
-                except Exception as e:
-                    print(f"❌ Error parsing eBay item {idx+1}: {e}")
-                    continue
-                    
+                        # Extraire directement avec BeautifulSoup
+                        item_text = item.get_text(strip=True)
+                        if len(item_text) > 50:  # Ignorer les éléments trop courts
+                            title_elem = item.find(['h1', 'h2', 'h3', 'h4', 'h5'], class_=re.compile(r'title|titre', re.I))
+                            title = title_elem.get_text(strip=True) if title_elem else item_text[:100]
+                            
+                            link_elem = item.find('a', href=True)
+                            url = link_elem['href'] if link_elem else site.url
+                            if url.startswith('/'):
+                                url = f"{site.url.rstrip('/')}{url}"
+                            
+                            location_info = extract_location_from_text(item_text, config)
+                            
+                            new_results.append({
+                                "site": site.name,
+                                "keyword": keyword,
+                                "title": title,
+                                "description": item_text[:500],
+                                "date_publication": None,
+                                "date_limite": None,
+                                "montant_estime": None,
+                                "localisation": location_info["localisation"],
+                                "region": location_info["region"],
+                                "departement": location_info["departement"],
+                                "url": url
+                            })
+                    except Exception as e:
+                        print(f"⚠️  Error processing BeautifulSoup item: {e}")
+                        continue
+        
+        # Traiter les éléments trouvés avec Selenium
+        for idx, item_sel in enumerate(items_selenium[:20]):  # Limiter à 20 résultats par mot-clé
+            if idx > 0:
+                delay = random.uniform(2, 5)
+                time.sleep(delay)
+            
+            result = scrape_public_market_item(item_sel, site, keyword, driver, config)
+            if result:
+                new_results.append(result)
+                print(f"✅ [{idx+1}] Added: {result['title'][:60]}...")
+        
     except Exception as e:
-        print(f"❌ Fatal error scraping {site.name}: {e}")
+        print(f"❌ Fatal error scraping {site.name} with keyword '{keyword}': {e}")
     finally:
         if driver:
             driver.quit()
     
-    print(f"\n{'='*60}")
-    print(f"📊 Scraped {len(new_results)} products from {site.name}")
-    print(f"{'='*60}\n")
+    print(f"\n{'='*60}", flush=True)
+    print(f"📊 Scraped {len(new_results)} results from {site.name} with keyword '{keyword}'", flush=True)
+    print(f"{'='*60}\n", flush=True)
     
     current_raw = state.get("raw_results", [])
+    total_results = len(current_raw) + len(new_results)
+    print(f"[SCRAPE_NODE] ✅ Terminé - {len(new_results)} nouveaux résultats (Total: {total_results})", flush=True)
+    import sys
+    sys.stdout.flush()
+    
     return {
         "raw_results": current_raw + new_results,
-        "current_site_index": site_index + 1
+        "current_keyword_index": keyword_index + 1
     }
 
-def validate_playmates_node(state: ScraperState) -> Dict[str, Any]:
+def validate_mission_node(state: ScraperState) -> Dict[str, Any]:
+    import sys
     config = state["config"]
     raw_results = state.get("raw_results", [])
     validated = []
     
+    print(f"\n[VALIDATE_NODE] Début de la validation - {len(raw_results)} résultats à valider", flush=True)
+    sys.stdout.flush()
+    
     if not config.validation.use_ollama:
+        print(f"[VALIDATE_NODE] ⚠️  Validation Ollama désactivée - Tous les résultats sont acceptés", flush=True)
         # Si pas de validation, garder tout
         for item in raw_results:
             item["validated"] = True
             item["validation_reason"] = "Validation disabled"
         return {"validated_results": raw_results}
     
-    llm = OllamaLLM(
-        model=config.validation.model,
-        base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-    )
+    print(f"[VALIDATE_NODE] Connexion à Ollama ({config.validation.model})...", flush=True)
+    try:
+        llm = OllamaLLM(
+            model=config.validation.model,
+            base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+        )
+        print(f"[VALIDATE_NODE] ✅ Connexion à Ollama réussie", flush=True)
+    except Exception as e:
+        print(f"[VALIDATE_NODE] ❌ Erreur de connexion à Ollama: {e}", flush=True)
+        raise
     
-    print(f"\n{'='*60}")
-    print(f"🤖 Validating {len(raw_results)} results with Ollama ({config.validation.model})...")
-    print(f"{'='*60}\n")
+    print(f"\n{'='*60}", flush=True)
+    print(f"🤖 Validating {len(raw_results)} results with Ollama ({config.validation.model})...", flush=True)
+    print(f"{'='*60}\n", flush=True)
+    sys.stdout.flush()
     
     for idx, item in enumerate(raw_results, 1):
-        prompt = f"{config.validation.prompt}\n\nArticle: {item['title']}\nDescription: {item.get('description', '')[:200]}\n\nRéponse (OUI/NON + explication):"
+        prompt = f"{config.validation.prompt}\n\nTitre du marché: {item.get('title', '')}\nDescription: {item.get('description', '')[:300]}\n\nRéponse (OUI/NON + explication):"
         try:
             response = llm.invoke(prompt)
             is_valid = response.strip().upper().startswith("OUI")
@@ -365,10 +382,10 @@ def validate_playmates_node(state: ScraperState) -> Dict[str, Any]:
             
             if is_valid:
                 validated.append(item)
-                print(f"✅ [{idx}/{len(raw_results)}] ACCEPTED: {item['title'][:50]}")
+                print(f"✅ [{idx}/{len(raw_results)}] ACCEPTED: {item.get('title', '')[:50]}")
                 print(f"   Reason: {response.strip()[:100]}")
             else:
-                print(f"❌ [{idx}/{len(raw_results)}] REJECTED: {item['title'][:50]}")
+                print(f"❌ [{idx}/{len(raw_results)}] REJECTED: {item.get('title', '')[:50]}")
                 print(f"   Reason: {response.strip()[:100]}")
         except Exception as e:
             print(f"⚠️  [{idx}/{len(raw_results)}] Error validating: {e}")
@@ -383,67 +400,119 @@ def validate_playmates_node(state: ScraperState) -> Dict[str, Any]:
             
     return {"validated_results": validated}
 
-def filter_price_node(state: ScraperState) -> Dict[str, Any]:
+def filter_location_node(state: ScraperState) -> Dict[str, Any]:
+    import sys
     config = state["config"]
     validated_results = state.get("validated_results", [])
     filtered = []
     
-    min_p = config.search.price_range.min
-    max_p = config.search.price_range.max
+    print(f"\n[FILTER_LOCATION_NODE] Début du filtrage géographique - {len(validated_results)} résultats à filtrer", flush=True)
+    sys.stdout.flush()
     
-    print(f"\n{'='*60}")
-    print(f"💰 Filtering prices: {min_p}€ - {max_p}€")
-    print(f"{'='*60}\n")
+    target_regions = [r.lower() for r in config.search.location.regions]
+    target_departments = config.search.location.departments
+    
+    print(f"\n{'='*60}", flush=True)
+    print(f"📍 Filtering by location: {', '.join(config.search.location.regions)}", flush=True)
+    print(f"   Departments: {', '.join(target_departments)}", flush=True)
+    print(f"{'='*60}\n", flush=True)
+    sys.stdout.flush()
     
     for idx, item in enumerate(validated_results, 1):
-        price_str = item["price_raw"]
-        try:
-            # Extraction du prix numérique
-            clean_price = "".join(c for c in price_str if c.isdigit() or c in ".,")
-            clean_price = clean_price.replace(",", ".")
-            price_val = float(clean_price)
+        region = item.get("region", "")
+        departement = item.get("departement", "")
+        localisation = item.get("localisation", "")
+        
+        # Vérifier si l'item correspond aux critères géographiques
+        is_valid_location = False
+        
+        # Vérifier par département
+        if departement and departement in target_departments:
+            is_valid_location = True
+        
+        # Vérifier par région
+        if region and region.lower() in target_regions:
+            is_valid_location = True
+        
+        # Vérifier dans la localisation textuelle
+        if localisation:
+            localisation_lower = localisation.lower()
+            for target_region in target_regions:
+                if target_region in localisation_lower:
+                    is_valid_location = True
+                    break
             
-            item["price"] = price_val
-            item["currency"] = config.search.currency
+            # Vérifier les départements dans le texte
+            for dept in target_departments:
+                if dept in localisation or f"({dept})" in localisation:
+                    is_valid_location = True
+                    break
+        
+        # Vérifier aussi dans la description si pas de localisation explicite
+        if not is_valid_location:
+            description = item.get("description", "").lower()
+            for target_region in target_regions:
+                if target_region in description:
+                    is_valid_location = True
+                    break
             
-            if min_p <= price_val <= max_p:
-                filtered.append(item)
-                print(f"✅ [{idx}] IN RANGE: {item['title'][:40]} - {price_val}€")
-            else:
-                print(f"❌ [{idx}] OUT OF RANGE: {item['title'][:40]} - {price_val}€")
-        except Exception as e:
-            print(f"⚠️  [{idx}] Error parsing price '{price_str}': {e}")
+            for dept in target_departments:
+                if dept in description or f"({dept})" in description:
+                    is_valid_location = True
+                    break
+        
+        if is_valid_location:
+            filtered.append(item)
+            print(f"✅ [{idx}] IN REGION: {item.get('title', '')[:40]} - {region or localisation or 'N/A'}")
+        else:
+            print(f"❌ [{idx}] OUT OF REGION: {item.get('title', '')[:40]} - {region or localisation or 'N/A'}")
     
-    print(f"\n{'='*60}")
-    print(f"✅ Price filtering complete: {len(filtered)}/{len(validated_results)} in range")
-    print(f"{'='*60}\n")
+    print(f"\n{'='*60}", flush=True)
+    print(f"✅ Location filtering complete: {len(filtered)}/{len(validated_results)} in target regions", flush=True)
+    print(f"{'='*60}\n", flush=True)
+    
+    print(f"[FILTER_LOCATION_NODE] ✅ Filtrage terminé - {len(filtered)}/{len(validated_results)} résultats dans les régions ciblées", flush=True)
+    import sys
+    sys.stdout.flush()
             
     return {"filtered_results": filtered}
 
 def export_json_node(state: ScraperState) -> Dict[str, Any]:
+    import sys
     filtered_results = state.get("filtered_results", [])
     config = state["config"]
     
-    # Créer une liste des URLs de recherche
-    search_urls = {site.name: f"{site.search_url}{config.search.query.replace(' ', '+')}" for site in config.sites}
+    print(f"\n[EXPORT_NODE] Début de l'export - {len(filtered_results)} résultats à exporter", flush=True)
+    sys.stdout.flush()
+    
+    # Créer une liste des URLs de recherche pour chaque combinaison site/mot-clé
+    search_urls = {}
+    for site in config.sites:
+        for keyword in config.search.keywords:
+            key = f"{site.name}_{keyword}"
+            search_urls[key] = f"{site.search_url}{keyword.replace(' ', '+')}"
     
     output = {
-        "search_query": config.search.query,
+        "search_keywords": config.search.keywords,
+        "target_regions": config.search.location.regions,
+        "target_departments": config.search.location.departments,
         "search_urls": search_urls,
-        "price_range": {
-            "min": config.search.price_range.min,
-            "max": config.search.price_range.max,
-            "currency": config.search.currency
-        },
         "total_count": len(filtered_results),
         "results": filtered_results
     }
     
-    with open("results.json", "w", encoding="utf-8") as f:
-        json.dump(output, f, indent=4, ensure_ascii=False)
+    print(f"[EXPORT_NODE] Écriture dans results.json...", flush=True)
+    try:
+        with open("results.json", "w", encoding="utf-8") as f:
+            json.dump(output, f, indent=4, ensure_ascii=False)
+        print(f"[EXPORT_NODE] ✅ Export réussi vers results.json", flush=True)
+    except Exception as e:
+        print(f"[EXPORT_NODE] ❌ Erreur lors de l'export: {e}", flush=True)
+        raise
     
-    print(f"\n{'='*60}")
-    print(f"💾 Exported {len(filtered_results)} results to results.json")
-    print(f"{'='*60}\n")
+    print(f"\n{'='*60}", flush=True)
+    print(f"💾 Exported {len(filtered_results)} results to results.json", flush=True)
+    print(f"{'='*60}\n", flush=True)
+    sys.stdout.flush()
         
     return {"filtered_results": filtered_results}
