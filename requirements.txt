@@ -10,3 +10,4 @@ pydantic
 python-dotenv
 selenium
 webdriver-manager
+fake-useragent

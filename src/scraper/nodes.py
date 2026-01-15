@@ -1,6 +1,7 @@
 import json
 import os
 import time
+import random
 from typing import List, Dict, Any, TypedDict
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
@@ -10,6 +11,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from webdriver_manager.chrome import ChromeDriverManager
 from bs4 import BeautifulSoup
+from fake_useragent import UserAgent
 from langchain_ollama import OllamaLLM
 from src.config.loader import AppConfig
 
@@ -21,15 +23,21 @@ class ScraperState(TypedDict):
     current_site_index: int
 
 def get_selenium_driver():
-    """Configure et retourne un driver Selenium avec Chrome headless"""
+    """Configure et retourne un driver Selenium avec Chrome headless et User-Agent aléatoire"""
+    # Rotation des User-Agents pour éviter la détection
+    ua = UserAgent()
+    user_agent = ua.random
+    
     chrome_options = Options()
     chrome_options.add_argument("--headless")
     chrome_options.add_argument("--no-sandbox")
     chrome_options.add_argument("--disable-dev-shm-usage")
     chrome_options.add_argument("--disable-gpu")
     chrome_options.add_argument("--window-size=1920,1080")
-    chrome_options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36")
+    chrome_options.add_argument(f"user-agent={user_agent}")
     chrome_options.add_argument("--lang=fr-FR")
+    
+    print(f"🔀 Using User-Agent: {user_agent[:60]}...")
     
     service = Service(ChromeDriverManager().install())
     driver = webdriver.Chrome(service=service, options=chrome_options)
@@ -49,6 +57,11 @@ def scrape_node(state: ScraperState) -> Dict[str, Any]:
     print(f"\n{'='*60}")
     print(f"🔍 Scraping {site.name}: {search_url}")
     print(f"{'='*60}\n")
+    
+    # Délai aléatoire avant de commencer le scraping (5-15 secondes)
+    delay = random.uniform(5, 15)
+    print(f"⏳ Waiting {delay:.1f} seconds before scraping {site.name}...")
+    time.sleep(delay)
     
     new_results = []
     driver = None
@@ -82,6 +95,12 @@ def scrape_node(state: ScraperState) -> Dict[str, Any]:
             print(f"📦 Found {len(items_selenium)} article elements on Vinted")
             
             for idx, item_sel in enumerate(items_selenium[:30]):  # Limiter à 30 résultats
+                # Délai aléatoire entre chaque item (5-15 secondes)
+                if idx > 0:  # Pas de délai pour le premier item
+                    delay = random.uniform(5, 15)
+                    print(f"⏳ Waiting {delay:.1f} seconds before processing next item...")
+                    time.sleep(delay)
+                
                 try:
                     # Debug: afficher tout le texte de l'article
                     full_text = item_sel.text
@@ -214,6 +233,12 @@ def scrape_node(state: ScraperState) -> Dict[str, Any]:
             print(f"📦 Total items found on eBay: {len(items_selenium)}")
             
             for idx, item_sel in enumerate(items_selenium[:30]):  # Limiter à 30 résultats
+                # Délai aléatoire entre chaque item (5-15 secondes)
+                if idx > 0:  # Pas de délai pour le premier item
+                    delay = random.uniform(5, 15)
+                    print(f"⏳ Waiting {delay:.1f} seconds before processing next item...")
+                    time.sleep(delay)
+                
                 try:
                     # Debug - récupérer le texte complet
                     full_text = item_sel.text
