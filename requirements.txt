@@ -1,0 +1,12 @@
+langgraph
+langchain
+langchain-community
+langchain-ollama
+httpx
+pyyaml
+ollama
+beautifulsoup4
+pydantic
+python-dotenv
+selenium
+webdriver-manager
